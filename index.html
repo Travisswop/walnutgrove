@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>Team Offseason | Player Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f0;
+  --muted: #888;
+  --muted2: #555;
+  --radius: 12px;
+  --accent: #e8f032;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* Landing */
+#landing { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; text-align: center; }
+#landing h1 { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(42px, 10vw, 72px); font-weight: 700; letter-spacing: -1px; line-height: 1; color: #fff; margin-bottom: 8px; }
+#landing .sub { font-size: 15px; color: var(--muted); margin-bottom: 40px; letter-spacing: .04em; }
+.player-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; width: 100%; max-width: 520px; }
+.player-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 12px; cursor: pointer; transition: all .15s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.player-tile:hover, .player-tile:active { transform: translateY(-2px); border-color: var(--border2); }
+.player-tile .num { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; }
+.player-tile .pname { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .03em; text-align: center; line-height: 1.3; }
+.player-tile .pos-badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 600; letter-spacing: .05em; }
+
+/* App */
+#app { display: none; min-height: 100vh; }
+
+/* Header */
+.app-header { position: sticky; top: 0; z-index: 100; background: rgba(10,10,10,0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; max-width: 700px; margin: 0 auto; }
+.back-btn { width: 36px; height: 36px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--text); font-size: 18px; transition: background .1s; }
+.back-btn:hover { background: var(--surface2); }
+.header-info { flex: 1; min-width: 0; }
+.header-name { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-sub { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.header-num { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 700; opacity: .12; flex-shrink: 0; }
+
+/* Tabs */
+.tabs-wrap { border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+.tabs-wrap::-webkit-scrollbar { display: none; }
+.tabs { display: flex; padding: 0 16px; max-width: 700px; margin: 0 auto; }
+.tab { flex-shrink: 0; padding: 14px 16px; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; transition: all .12s; letter-spacing: .02em; }
+.tab.active { color: var(--text); }
+
+/* Content */
+.content { max-width: 700px; margin: 0 auto; padding: 20px 16px 80px; }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; }
+.card-title { font-size: 11px; font-weight: 600; letter-spacing: .07em; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; }
+
+/* Stat row */
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 10px; text-align: center; }
+.stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 10px; color: var(--muted); margin-top: 4px; letter-spacing: .04em; }
+
+/* Coach note */
+.coach-note { border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; border-left: 3px solid; }
+.coach-note .note-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; margin-bottom: 6px; text-transform: uppercase; }
+.coach-note p { font-size: 14px; line-height: 1.6; color: var(--text); }
+
+/* Meal plan */
+.meal-card { border-bottom: 1px solid var(--border); padding: 12px 0; }
+.meal-card:last-child { border-bottom: none; }
+.meal-time { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .05em; margin-bottom: 6px; text-transform: uppercase; }
+.meal-item { font-size: 13px; color: var(--text); padding: 2px 0; display: flex; align-items: flex-start; gap: 8px; }
+.meal-item::before { content: "·"; color: var(--muted2); flex-shrink: 0; margin-top: 1px; }
+
+/* Schedule */
+.day-card { border-radius: 10px; padding: 14px; margin-bottom: 8px; border-left: 4px solid; background: var(--surface); border-right: 1px solid var(--border); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.day-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.day-name { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; }
+.day-type { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 999px; letter-spacing: .06em; text-transform: uppercase; }
+.day-title { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.ex-item { font-size: 13px; color: var(--text); padding: 4px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.ex-item:last-child { border-bottom: none; }
+.ex-item::before { content: "→"; font-size: 11px; color: var(--muted2); flex-shrink: 0; }
+
+/* Drills */
+.drill-card { border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+.drill-header { padding: 14px 16px 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.drill-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.drill-sets { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: .04em; flex-shrink: 0; white-space: nowrap; }
+.drill-desc { padding: 0 16px 14px; font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+/* Checklist */
+.progress-bar-wrap { background: var(--surface2); border-radius: 999px; height: 6px; margin-bottom: 6px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 999px; transition: width .4s ease; }
+.section-header { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; margin: 20px 0 10px; letter-spacing: -.2px; }
+.check-item { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 6px; cursor: pointer; transition: all .12s; background: var(--surface); user-select: none; }
+.check-item:active { transform: scale(.98); }
+.check-item.done { opacity: .55; }
+.checkbox { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--border2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .15s; margin-top: 1px; }
+.checkbox.checked { border-color: transparent; }
+.checkbox.checked svg { display: block; }
+.checkbox svg { display: none; }
+.check-label { font-size: 14px; line-height: 1.45; }
+.check-item.done .check-label { text-decoration: line-through; }
+.reset-btn { width: 100%; padding: 14px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .03em; cursor: pointer; margin-top: 24px; font-family: 'Barlow', sans-serif; transition: all .12s; }
+.reset-btn:hover { background: var(--surface); color: var(--text); }
+.week-info { font-size: 12px; color: var(--muted2); text-align: center; margin-top: 8px; }
+
+/* Focus pills on landing */
+.focus-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.focus-chip { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--muted); }
+
+/* Responsive */
+@media (max-width: 400px) {
+  .player-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-num { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Landing Page -->
+<div id="landing">
+  <h1>OFFSEASON<br>PORTAL</h1>
+  <p class="sub">Select your name to view your plan</p>
+  <div class="player-grid" id="playerGrid"></div>
+</div>
+
+<!-- Player App -->
+<div id="app">
+  <div class="app-header">
+    <div class="header-inner">
+      <div class="back-btn" onclick="goBack()">&#8592;</div>
+      <div class="header-info">
+        <div class="header-name" id="hName"></div>
+        <div class="header-sub" id="hSub"></div>
+      </div>
+      <div class="header-num" id="hNum"></div>
+    </div>
+    <div class="tabs-wrap">
+      <div class="tabs">
+        <div class="tab active" data-tab="nutrition" onclick="setTab('nutrition',this)">Nutrition</div>
+        <div class="tab" data-tab="schedule" onclick="setTab('schedule',this)">Gym</div>
+        <div class="tab" data-tab="drills" onclick="setTab('drills',this)">Drills</div>
+        <div class="tab" data-tab="checklist" onclick="setTab('checklist',this)">Checklist</div>
+      </div>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+const PLAYERS = [
+  {
+    id:"coen-anderson", n:2, name:"Coen Anderson", yr:"Jr.", pos:"G", ht:"6'1\"", wt:125, col:"#e86a2c",
+    focus:["Defense quickness","Strength & physicality","Dribbling"],
+    nut:{prot:150,cal:3200,creat:5,note:"At 125 lbs you must eat in a surplus to build the physicality needed at the guard spot. 3,200+ calories every single day — no exceptions. This is just as important as your workouts.",
+    meals:[
+      {t:"Breakfast",f:["4 scrambled eggs + 2 egg whites","2 slices whole grain toast","Greek yogurt with berries","8 oz whole milk"]},
+      {t:"Mid-morning snack",f:["Protein shake (30g)","Banana","Handful of almonds"]},
+      {t:"Lunch",f:["8 oz chicken breast","1.5 cups brown rice","Large salad with olive oil","16 oz water"]},
+      {t:"Pre-workout",f:["1 cup oats with honey","Protein bar","5g creatine in water"]},
+      {t:"Post-workout",f:["Protein shake (30g)","Apple","16 oz chocolate milk"]},
+      {t:"Dinner",f:["8 oz ground beef or steak","1.5 cups pasta","Roasted vegetables","16 oz milk"]},
+      {t:"Before bed",f:["1 cup cottage cheese","Handful of walnuts"]}
+    ]},
+    gym:[
+      {day:"Mon",type:"Lift",title:"Upper body strength",ex:["Bench press 4×6-8","Bent-over row 4×8","Overhead press 3×8","Pull-ups 3×max","Dips 3×10","Farmer carry 3×40 yds"]},
+      {day:"Tue",type:"Drills",title:"Defense & ball handling",ex:[]},
+      {day:"Wed",type:"Lift",title:"Lower body power",ex:["Back squat 4×6-8","Romanian deadlift 4×8","Lateral band walks 3×15 ea","Box jumps 4×6","Calf raises 4×15","Plank 3×60s"]},
+      {day:"Thu",type:"Drills",title:"Dribbling & agility",ex:[]},
+      {day:"Fri",type:"Lift",title:"Full body power",ex:["Power clean 4×5","Deadlift 4×5","Incline press 3×8","Pistol squat 3×8 ea","Ab wheel 3×10","Sled push 3×30 yds"]},
+      {day:"Sat",type:"Drills",title:"Game-speed reps",ex:[]},
+      {day:"Sun",type:"Rest",title:"Recovery & stretching",ex:[]}
+    ],
+    drills:[
+      {name:"Defensive slide circuit",sets:"5×30 sec",desc:"Low stance, shuffle L/R between cones 15 ft apart. No crossing feet. Feel the burn in your hips — that's where defense lives."},
+      {name:"Closeout drill",sets:"3×10 reps",desc:"Sprint to cone, chop feet, drop into low defensive stance. Hand up, body between player and basket every single rep."},
+      {name:"Stationary combo handle",sets:"5 min",desc:"Crossover → between legs → behind back → hesitation. Rapid fire. Stay low, pound the ball hard."},
+      {name:"Full-court ball handling",sets:"3× ea hand",desc:"Dribble full court using crossover, between legs, behind back. Game speed. Both hands equally."},
+      {name:"Mirror drill",sets:"4×1 min",desc:"Partner mirrors you on defense. Build anticipation, quick feet, stay in front without fouling."},
+      {name:"Contact shooting",sets:"50 makes",desc:"Partner bumps you before each shot. Get comfortable releasing through physicality. This will happen every game."}
+    ],
+    checklist:{daily:["Drink 100+ oz of water","Hit 150g protein goal","Take 5g creatine with water","Eat 3,200+ calories","Get 8–9 hours of sleep","Stretch / foam roll 10 min"],
+    weekly:["All 3 lift sessions completed","All 3 drill sessions completed","500+ dribble reps each hand","200 defensive closeout reps","200+ shots made","Weigh in Sunday morning"]}
+  },
+  {
+    id:"lucas-thomason", n:3, name:"Lucas Thomason", yr:"Jr.", pos:"G", ht:"6'0\"", wt:146, col:"#2d74e8",
+    focus:["Right-hand finishing","Defensive footwork","Strength"],
+    nut:{prot:155,cal:3000,creat:5,note:"Right-hand development takes thousands of reps — your body needs consistent fuel to build muscle memory and recover. Hit your numbers every single day.",
+    meals:[
+      {t:"Breakfast",f:["3 eggs + 1 cup egg whites","Oatmeal with banana","Glass of OJ or milk"]},
+      {t:"Mid-morning snack",f:["Greek yogurt (20g protein)","Mixed nuts","Protein bar"]},
+      {t:"Lunch",f:["8 oz turkey or chicken breast","1.5 cups rice","Steamed broccoli & carrots","16 oz water"]},
+      {t:"Pre-workout",f:["Banana + peanut butter","5g creatine in water","Protein shake (25g)"]},
+      {t:"Post-workout",f:["Protein shake (30g)","Chocolate milk","Trail mix"]},
+      {t:"Dinner",f:["8 oz salmon or chicken","Sweet potato","Mixed vegetables","16 oz milk"]},
+      {t:"Before bed",f:["Cottage cheese or casein shake","Almonds"]}
+    ]},
+    gym:[
+      {day:"Mon",type:"Lift",title:"Upper body + core",ex:["Bench press 4×8","Dumbbell row 4×10","Arnold press 3×10","Lat pulldown 3×10","Russian twists 3×20","Dead bug 3×10"]},
+      {day:"Tue",type:"Drills",title:"Right-hand focus + D slides",ex:[]},
+      {day:"Wed",type:"Lift",title:"Lower body & lateral quickness",ex:["Goblet squat 4×10","Lateral lunges 3×10 ea","Lateral band walks 4×20","Step-ups 3×10 ea","Nordic curls 3×8","Plank 3×60s"]},
+      {day:"Thu",type:"Drills",title:"Finishing + defense",ex:[]},
+      {day:"Fri",type:"Lift",title:"Power & explosiveness",ex:["Hang clean 4×5","Front squat 3×6","Push press 3×8","Cable row 3×10","Box jumps 4×5","Core circuit 10 min"]},
+      {day:"Sat",type:"Drills",title:"Game situations",ex:[]},
+      {day:"Sun",type:"Rest",title:"Recovery",ex:[]}
+    ],
+    drills:[
+      {name:"Right-hand only full court",sets:"5× full court",desc:"Right hand ONLY. No crossovers. Build speed and comfort with your right hand at game pace. This is the drill that changes your season."},
+      {name:"Right-hand layup lines",sets:"25 makes",desc:"Approach from the left side, finish right hand. Proper footwork, jump stop, soft touch. No sloppy reps."},
+      {name:"Defensive slide (no-reach)",sets:"5×45 sec",desc:"Slide and slide — hands clasped behind back if needed. Focus entirely on your feet, never swipe. Contain with your body."},
+      {name:"Zig-zag defensive drill",sets:"3× full court",desc:"Force offense baseline with your angle. Anticipate, don't reach. Contain with your body not your hands."},
+      {name:"Right-hand finishing combos",sets:"20 makes ea angle",desc:"Floater, Euro step, scoop — all finishing right. 3 cones, attack at different angles each set."},
+      {name:"Pull-up jumper off right drive",sets:"30 makes",desc:"Drive right, pull up for jumper. Work from both elbows and the wing until it's automatic."}
+    ],
+    checklist:{daily:["Drink 90+ oz of water","Hit 155g protein goal","Take 5g creatine with water","Eat 3,000+ calories","Get 8+ hours of sleep","10 min stretching routine"],
+    weekly:["All 3 lift sessions completed","All 3 drill sessions completed","400+ right-hand only dribbles","50 right-hand finishes made","Defensive slide drill 3×","150+ shots made"]}
+  },
+  {
+    id:"ian-choate", n:4, name:"Ian Choate", yr:"Jr.", pos:"F", ht:"6'4\"", wt:170, col:"#9d3df5",
+    focus:["Play lower to the ground","Dribbling","Back-to-basket","Vertical & speed"],
+    nut:{prot:175,cal:3400,creat:5,note:"At 6'4\" you have the frame to be a problem. Fuel your explosive workouts properly and sleep to grow. Don't skip meals — recovery is where improvements happen.",
+    meals:[
+      {t:"Breakfast",f:["5 eggs scrambled","2 cups oatmeal","Banana + berries","16 oz whole milk"]},
+      {t:"Mid-morning snack",f:["Protein shake (35g)","Apple + almond butter","Granola bar"]},
+      {t:"Lunch",f:["10 oz chicken or beef","2 cups brown rice","Mixed vegetables","16 oz water"]},
+      {t:"Pre-workout",f:["1 cup oats + honey","5g creatine in water","Protein shake (25g)"]},
+      {t:"Post-workout",f:["Protein shake (35g)","Banana","Chocolate milk"]},
+      {t:"Dinner",f:["10 oz steak, salmon, or chicken","Large sweet potato","Salad with olive oil","16 oz milk"]},
+      {t:"Before bed",f:["2 cups cottage cheese","Mixed nuts"]}
+    ]},
+    gym:[
+      {day:"Mon",type:"Lift",title:"Lower body power + vert",ex:["Back squat 5×5","Box jumps max height 5×5","Depth drops 4×5","Lateral squat 3×10 ea","Single-leg press 3×10","Calf raises 5×15"]},
+      {day:"Tue",type:"Drills",title:"Low dribble + post moves",ex:[]},
+      {day:"Wed",type:"Lift",title:"Upper body + core stability",ex:["Bench press 4×8","Incline DB press 3×10","Pull-ups 4×max","Cable row 4×10","Side plank 3×45s ea","Pallof press 3×12"]},
+      {day:"Thu",type:"Drills",title:"Traffic + agility",ex:[]},
+      {day:"Fri",type:"Lift",title:"Speed & explosiveness",ex:["Power clean 5×4","Trap bar deadlift 4×5","Sprint starts 8×20 yds","Reactive shuffle 4×30s","Hip thrust 4×8","Ab wheel 4×10"]},
+      {day:"Sat",type:"Drills",title:"Game reps + conditioning",ex:[]},
+      {day:"Sun",type:"Rest",title:"Recovery",ex:[]}
+    ],
+    drills:[
+      {name:"Low dribble series",sets:"10 min daily",desc:"Dribble below the knee. Crossover, between legs, behind back — all low. Build the habit of playing with a bent-knee base every single day."},
+      {name:"Cone obstacle dribble",sets:"5× through course",desc:"Navigate 6 cones keeping the dribble low and shielding from imaginary defenders. Stay compact. Never stand up."},
+      {name:"Mikan drill",sets:"50 makes",desc:"Alternating layups under the basket, both sides, no hesitation. Build touch and comfort right around the rim."},
+      {name:"Drop step power layup",sets:"3×10 ea side",desc:"Back to basket at the block. Read the defense, drop step baseline, power up. Work both directions every set."},
+      {name:"Traffic finishing",sets:"20 makes",desc:"Drive into chairs or defenders, absorb contact, finish strong. Get comfortable playing through controlled chaos."},
+      {name:"Sprint & hard cut",sets:"8×30 yds",desc:"Sprint 30 yards, hard plant and cut, sprint back. Develop burst and top-end speed with sharp decisive stops."}
+    ],
+    checklist:{daily:["Drink 110+ oz of water","Hit 175g protein goal","Take 5g creatine with water","Eat 3,400+ calories","Get 8+ hours of sleep","Play LOW — be conscious of your stance all day"],
+    weekly:["All 3 lift sessions completed","All 3 drill sessions completed","Mikan drill 3× (50 makes each)","100+ drop-step reps total","Sprint workout done 2×","Low dribble circuit done 5×"]}
+  },
+  {
+    id:"ethan-corder", n:5, name:"Ethan Corder", yr:"Jr.", pos:"F", ht:"6'5\"", wt:140, col:"#e83030",
+    focus:["Post moves","Strength — gain weight","Mid-range & elbow jumper"],
+    nut:{prot:170,cal:3600,creat:5,note:"PRIORITY: gain weight. At 6'5\" and 140 lbs you'll get pushed off every block. Goal is 160–165 lbs by season. Eat everything, eat often, never skip. A mass gainer shake in the morning is highly recommended.",
+    meals:[
+      {t:"Breakfast",f:["6 eggs any style","3 slices whole grain toast","2 cups oatmeal","2 cups whole milk"]},
+      {t:"Morning snack",f:["Mass gainer shake (600–800 cal)","Banana","Peanut butter on bread"]},
+      {t:"Lunch",f:["10 oz chicken or beef","2 cups pasta or rice","Salad with dressing","2 cups milk"]},
+      {t:"Afternoon snack",f:["Protein shake (35g)","Trail mix","Granola bar"]},
+      {t:"Pre-workout",f:["Oats + honey + banana","5g creatine in water"]},
+      {t:"Post-workout",f:["Mass gainer or protein + whole milk","Bagel with peanut butter"]},
+      {t:"Dinner",f:["12 oz steak or salmon","Large mashed potato portion","Corn + green beans","2 cups milk"]},
+      {t:"Before bed",f:["2 cups cottage cheese or casein shake","Almonds + walnuts"]}
+    ]},
+    gym:[
+      {day:"Mon",type:"Lift",title:"Lower body mass building",ex:["Back squat 5×5 heavy","Leg press 4×10-12","Romanian deadlift 4×8","Leg curl 3×12","Calf raises 5×15","Hip thrust 4×10"]},
+      {day:"Tue",type:"Drills",title:"Post entry + drop step",ex:[]},
+      {day:"Wed",type:"Lift",title:"Upper body mass",ex:["Barbell bench 5×5","DB incline press 4×10","Barbell row 4×8","Weighted pull-ups 4×6","Overhead press 3×8","Dips 3×12"]},
+      {day:"Thu",type:"Drills",title:"Mid-range & post moves",ex:[]},
+      {day:"Fri",type:"Lift",title:"Power development",ex:["Deadlift 5×5","Power clean 4×5","Front squat 3×8","Push press 4×6","Farmer carry 3×40 yds","Core circuit 10 min"]},
+      {day:"Sat",type:"Drills",title:"Post game reps",ex:[]},
+      {day:"Sun",type:"Rest",title:"Eat & recover",ex:[]}
+    ],
+    drills:[
+      {name:"Post entry catch drill",sets:"20 reps ea side",desc:"Establish position, receive the entry pass, feel the defender, make a quick read. Catch strong with two hands every time."},
+      {name:"Drop step power layup",sets:"3×15 ea direction",desc:"Catch on the block, one dribble drop step, power up strong. Use your body to shield the ball. This is your bread and butter."},
+      {name:"Jump hook (left & right)",sets:"20 makes ea hand",desc:"Catch on the block, pivot, high jump hook. Soft touch. This becomes your go-to move when the drop step is taken away."},
+      {name:"Face-up mid-range pull-up",sets:"30 makes from elbows",desc:"Catch at free-throw-line extended, face up, one dribble pull-up. Both elbows, both sides. Defenders can't just back up."},
+      {name:"Elbow jumper off pass",sets:"25 makes ea elbow",desc:"Catch at the elbow, set your feet, quick release. Simulate a kick-out from the post. Feet set before the catch."},
+      {name:"Up-and-under series",sets:"3×10 ea side",desc:"Show the shot, defender bites, duck under for the layup. Read the defender's hands. Slow is smooth, smooth is fast."}
+    ],
+    checklist:{daily:["Drink 110+ oz of water","Hit 170g protein goal","Take 5g creatine with water","Eat 3,600+ calories — non-negotiable","Get 8–9 hours of sleep","Stretch hips & lower back 10 min"],
+    weekly:["All 3 lift sessions completed","All 3 drill sessions completed","100 jump hooks each hand","100 drop steps each side","60 elbow jumpers each side","Weigh in — goal: 1 lb gain per week"]}
+  },
+  {
+    id:"ben-heitzmann", n:10, name:"Ben Heitzmann", yr:"Jr.", pos:"G", ht:"5'9\"", wt:158, col:"#12a876",
+    focus:["Jumper confidence","Dribbling under pressure","Agility & vertical"],
+    nut:{prot:165,cal:3000,creat:5,note:"Your build is solid. Focus on staying lean and explosive. Consistent protein supports your vertical training and helps you recover faster between sessions.",
+    meals:[
+      {t:"Breakfast",f:["3 eggs + egg whites","Oatmeal with fruit","Protein shake (25g)","Water or green tea"]},
+      {t:"Mid-morning snack",f:["Greek yogurt parfait (20g protein)","Almonds","Apple"]},
+      {t:"Lunch",f:["8 oz chicken breast","1.5 cups quinoa","Roasted vegetables","16 oz water"]},
+      {t:"Pre-workout",f:["Banana + peanut butter","5g creatine in water"]},
+      {t:"Post-workout",f:["Protein shake (30g)","Raisins","Chocolate milk"]},
+      {t:"Dinner",f:["8 oz lean protein","Sweet potato","Steamed vegetables","16 oz water"]},
+      {t:"Before bed",f:["Casein shake or cottage cheese"]}
+    ]},
+    gym:[
+      {day:"Mon",type:"Lift",title:"Vertical jump program",ex:["Depth jumps 5×5","Box jump (max height) 5×5","Weighted jump squats 4×6","Single-leg hops 3×10 ea","Calf raise complex 5×15","Hip flexor work 3×12"]},
+      {day:"Tue",type:"Drills",title:"Shooting confidence + handle under pressure",ex:[]},
+      {day:"Wed",type:"Lift",title:"Upper body & core power",ex:["Bench press 4×8","Pull-ups 4×max","DB row 4×10","Med ball chest pass 3×10","Russian twist 3×20","V-ups 3×15"]},
+      {day:"Thu",type:"Drills",title:"Pressure dribbling + shooting off movement",ex:[]},
+      {day:"Fri",type:"Lift",title:"Speed & agility",ex:["Trap bar deadlift 4×5","Lateral band shuffle 4×30s","Sprint ladders 3×60 yds","Hurdle hops 3×10","Hip thrust 4×10","Pallof press 3×12"]},
+      {day:"Sat",type:"Drills",title:"Game-speed shooting",ex:[]},
+      {day:"Sun",type:"Rest",title:"Recovery",ex:[]}
+    ],
+    drills:[
+      {name:"Confidence shooting ritual",sets:"100 makes before leaving",desc:"Start 3 ft from basket, make 5. Step back, make 5. Keep stepping out. Miss? Go back one step. You always leave confident. Never leave on a miss."},
+      {name:"Contested shooting",sets:"30 makes contested",desc:"Shoot with a hand in your face every rep. Get comfortable with pressure — the ball doesn't know there's a hand up."},
+      {name:"Pressure dribble gauntlet",sets:"5 rounds × 15 sec",desc:"Two defenders try to poke the ball away. Dribble and protect. Stay calm, keep your head up, make decisions."},
+      {name:"Rapid-fire combo handle",sets:"10 min",desc:"Crossover → between legs → hesitation → behind back at full speed. Tight, low, controlled. No wandering dribbles."},
+      {name:"Off-screen catch & shoot",sets:"30 makes",desc:"Come off a screen, catch, shoot in rhythm. Corner, wing, top of key — different spots each round. Feet ready before the catch."},
+      {name:"Agility ladder circuit",sets:"15 min",desc:"Two-in two-out, lateral icky shuffle, in-in-out-out. React to verbal commands for the last 5 minutes. Stay on your toes."}
+    ],
+    checklist:{daily:["Drink 100+ oz of water","Hit 165g protein goal","Take 5g creatine with water","Complete shooting ritual (100 makes)","Get 8+ hours of sleep","Visualize 5 min — see your shot going in"],
+    weekly:["All 3 lift sessions completed","All 3 drill sessions completed","300 game-speed shots taken","Pressure dribble gauntlet 3×","Agility ladder circuit 3×","1 full contested shooting session"]}
+  },
+  {
+    id:"alan-barnhardt", n:11, name:"A'lan Barnhardt", yr:"Fr.", pos:"G", ht:"5'11\"", wt:158, col:"#d48c0e",
+    focus:["Dribbling","Shot form","Triple threat","Post-up","Athleticism"],
+    nut:{prot:160,cal:2900,creat:3,note:"As a freshman your body is still developing. Focus on real food first — no shortcuts. 3g creatine is safe and effective at your stage. Eat consistently and sleep 9 hours. The habits you build now carry your whole career.",
+    meals:[
+      {t:"Breakfast",f:["3 eggs + toast","Oatmeal with banana","OJ or milk"]},
+      {t:"Mid-morning snack",f:["Greek yogurt (20g protein)","Granola","Piece of fruit"]},
+      {t:"Lunch",f:["Turkey or chicken sandwich on whole wheat","Apple or orange","String cheese","Water"]},
+      {t:"Pre-workout",f:["Banana","Peanut butter on rice cake","3g creatine in water"]},
+      {t:"Post-workout",f:["Protein shake (25g)","Chocolate milk"]},
+      {t:"Dinner",f:["6–8 oz lean protein","1 cup rice or pasta","Vegetable side","16 oz milk"]},
+      {t:"Before bed",f:["Cottage cheese or glass of milk","Almonds"]}
+    ]},
+    gym:[
+      {day:"Mon",type:"Lift",title:"Athletic foundation",ex:["Goblet squat 3×10","Push-ups 4×max","DB row 3×10","Lateral hops 3×10 ea","Jump rope 3×2 min","Plank 3×45s"]},
+      {day:"Tue",type:"Drills",title:"Dribbling + shot form",ex:[]},
+      {day:"Wed",type:"Lift",title:"Speed & explosiveness",ex:["Box jumps 4×5","Lateral band walks 3×15","Resistance band sprint 4×15 yds","Step-ups 3×10 ea","Bear crawl 3×20 yds","Core circuit 10 min"]},
+      {day:"Thu",type:"Drills",title:"Triple threat + mid-range",ex:[]},
+      {day:"Fri",type:"Lift",title:"Full body strength",ex:["Deadlift (light) 3×8","Bench press 3×10","Pull-ups 3×max","Reverse lunge 3×10 ea","Med ball slam 3×10","Sit-ups 3×20"]},
+      {day:"Sat",type:"Drills",title:"Post moves + game reps",ex:[]},
+      {day:"Sun",type:"Rest",title:"Recovery",ex:[]}
+    ],
+    drills:[
+      {name:"Triple threat hold drill",sets:"10 min",desc:"Catch the ball, stop, get into triple threat, read the defense for 2 full seconds before moving. Build the habit — don't rush the first action."},
+      {name:"Form shooting close range",sets:"50 makes at 5–8 ft",desc:"One hand, 5–8 feet from basket. Perfect your release — elbow in, snap the wrist, follow through. Watch the backspin every rep."},
+      {name:"Stationary combo handle",sets:"10 min",desc:"Cross → between legs → behind back → hesitation → repeat. Stay low, pound the ball hard. Don't baby it."},
+      {name:"Mid-range pull-up series",sets:"20 makes ea spot",desc:"Elbow left, elbow right, top of key, baseline. Drive into pull-up or step into catch-and-shoot. 4 spots every session."},
+      {name:"Post-up basics",sets:"3×10 ea side",desc:"Seal the defender, catch, feel position, drop step or baby hook. Learn to use your body as a shield. This separates players."},
+      {name:"Speed & agility circuit",sets:"15 min",desc:"Ladder drills, cone sprints, reactive shuffle on command. Build your first-step explosion — your biggest weapon."}
+    ],
+    checklist:{daily:["Drink 90+ oz of water","Hit 160g protein goal","Take 3g creatine with water","Eat 2,900+ calories","Get 8–9 hours of sleep","50 form shots at close range"],
+    weekly:["All 3 lift sessions completed","All 3 drill sessions completed","Triple threat drill every session","200 mid-range makes","Post moves practice 2×","Agility circuit 3×"]}
+  },
+  {
+    id:"da-kost", n:15, name:"DA Kost", yr:"Fr.", pos:"G", ht:"5'6\"", wt:140, col:"#0ea5d8",
+    focus:["Dribbling","Triple threat","Passing & patience","Jumper form"],
+    nut:{prot:150,cal:2700,creat:3,note:"As a freshman guard, your foundation is skill and basketball IQ. Eat clean real food, stay hydrated. 3g creatine is the right dose right now. The habits you build this offseason define you.",
+    meals:[
+      {t:"Breakfast",f:["2–3 eggs","Oatmeal with honey & banana","Glass of milk"]},
+      {t:"Mid-morning snack",f:["Protein shake (20g)","Apple or orange","Handful of nuts"]},
+      {t:"Lunch",f:["Chicken or turkey wrap","Side of fruit","Milk or water"]},
+      {t:"Pre-workout",f:["Banana + peanut butter","3g creatine in water"]},
+      {t:"Post-workout",f:["Chocolate milk","Protein bar or shake"]},
+      {t:"Dinner",f:["6 oz protein","1 cup rice or pasta","Vegetable side","Milk"]},
+      {t:"Before bed",f:["Cottage cheese or glass of milk"]}
+    ]},
+    gym:[
+      {day:"Mon",type:"Lift",title:"Speed & quickness foundation",ex:["Jump rope 5×1 min","Box jumps 3×6","Lateral hops 3×10 ea","Push-ups 3×max","Resistance band squats 3×12","Plank 3×45s"]},
+      {day:"Tue",type:"Drills",title:"Dribbling + passing",ex:[]},
+      {day:"Wed",type:"Lift",title:"Strength intro",ex:["Goblet squat 3×10","DB bench press 3×10","Assisted pull-ups 3×8","Step-ups 3×10 ea","Reverse lunge 3×10 ea","Core circuit 10 min"]},
+      {day:"Thu",type:"Drills",title:"Triple threat + shooting form",ex:[]},
+      {day:"Fri",type:"Lift",title:"Athletic development",ex:["Broad jumps 4×5","Sprint starts 6×15 yds","Lateral shuffle drill 4×30s","Bear crawl 3×20 yds","Med ball pass 3×10","Hanging leg raise 3×10"]},
+      {day:"Sat",type:"Drills",title:"Shooting + decision making",ex:[]},
+      {day:"Sun",type:"Rest",title:"Rest & eat",ex:[]}
+    ],
+    drills:[
+      {name:"Two-ball stationary handle",sets:"5×2 min",desc:"Pound both balls simultaneously. Crossover both, alternate pounds. Forces each hand to work independently. This is hard. Do it anyway."},
+      {name:"Triple threat read & react",sets:"15 min",desc:"Catch in triple threat. Coach signals drive, pass, or shoot — you react. Build patience and basketball IQ. Never telegraph your move."},
+      {name:"3-man weave passing",sets:"10 min",desc:"Classic passing drill. Sharp chest passes, proper footwork, no carrying. Keep your eyes up. Make the easy play."},
+      {name:"Swing pass decision drill",sets:"10 min",desc:"Ball swings side to side. Make the right read: skip pass, drive, or pull-up. Patience — wait for the right play, not the first available play."},
+      {name:"Form shooting close range",sets:"75 makes",desc:"3–7 feet from basket, one hand. Perfect your shot mechanics every rep. Don't leave until the form is automatic."},
+      {name:"Catch & shoot off pass",sets:"30 makes ea spot",desc:"Partner passes, you set your feet before the ball arrives, shoot in rhythm. Corner, wing, top of key. Feet ready first."}
+    ],
+    checklist:{daily:["Drink 80+ oz of water","Hit 150g protein goal","Take 3g creatine with water","Eat 2,700+ calories","Get 8–9 hours of sleep","75 form shots before anything else"],
+    weekly:["All 3 lift sessions completed","All 3 drill sessions completed","Two-ball handle 3×","Triple threat reads 3×","Passing drill 2×","200+ catch-and-shoot makes"]}
+  },
+  {
+    id:"jack-bonagura", n:24, name:"Jack Bonagura", yr:"Jr.", pos:"G", ht:"6'0\"", wt:135, col:"#d4278c",
+    focus:["Dribbling under pressure","Making the extra pass","Strength","Vertical","Defense"],
+    nut:{prot:155,cal:3100,creat:5,note:"At 135 lbs, gaining weight is critical for defensive physicality and handling pressure. Eat in a surplus and train heavy. Track your weight weekly — the scale doesn't lie.",
+    meals:[
+      {t:"Breakfast",f:["4 eggs","2 cups oatmeal","Banana","8 oz milk"]},
+      {t:"Mid-morning snack",f:["Protein shake (30g)","Mixed nuts","Granola bar"]},
+      {t:"Lunch",f:["8 oz chicken or tuna","1.5 cups rice","Steamed broccoli","16 oz milk"]},
+      {t:"Pre-workout",f:["Oats + honey","5g creatine in water"]},
+      {t:"Post-workout",f:["Protein shake (30g)","Chocolate milk","Banana"]},
+      {t:"Dinner",f:["8 oz steak or ground beef","Large potato","Mixed vegetables","16 oz milk"]},
+      {t:"Before bed",f:["2 cups cottage cheese","Handful of peanuts"]}
+    ]},
+    gym:[
+      {day:"Mon",type:"Lift",title:"Strength building",ex:["Back squat 4×6","Bench press 4×6","Weighted pull-ups 3×6","DB row 3×10","Farmer carry 3×40 yds","Hanging leg raise 3×12"]},
+      {day:"Tue",type:"Drills",title:"Pressure handle + passing vision",ex:[]},
+      {day:"Wed",type:"Lift",title:"Vertical & lower body power",ex:["Deadlift 4×5","Box jumps max height 5×5","Depth drops 4×5","Hip thrust 4×10","Nordic curl 3×8","Calf raises 5×15"]},
+      {day:"Thu",type:"Drills",title:"Defense + decision making",ex:[]},
+      {day:"Fri",type:"Lift",title:"Power & core",ex:["Power clean 4×4","Push press 4×6","Front squat 3×8","Med ball slam 3×12","Ab wheel 4×10","Pallof press 3×12"]},
+      {day:"Sat",type:"Drills",title:"Game situations",ex:[]},
+      {day:"Sun",type:"Rest",title:"Recovery",ex:[]}
+    ],
+    drills:[
+      {name:"Gauntlet dribbling (2 defenders)",sets:"5×30 sec",desc:"Two active defenders try to steal. Keep your head up, protect the ball, make decisions. Never stop your dribble — live with the bad decision, don't pick it up."},
+      {name:"3v0 extra pass drill",sets:"10 min",desc:"3 players, 10 passes before a shot. Rule: you can NEVER take the first open shot — always find the better option. Rewire your instincts."},
+      {name:"Skip pass catch & shoot",sets:"20 makes ea side",desc:"Receive a skip pass from the opposite side. Set your feet early, shoot in rhythm. Train that catch-and-fire instinct before the defense closes out."},
+      {name:"Weave to extra pass",sets:"10 min",desc:"Classic 3-man weave, but the last touch must kick to a trailer before the layup. Always find the extra man — make your teammates better."},
+      {name:"On-ball defensive footwork",sets:"5×1 min",desc:"Force the offense baseline with your angle. Low stance, no reaching, slide and recover. Contain with your body — your best weapon on defense."},
+      {name:"Vertical activation warm-up",sets:"Daily before every session",desc:"Ankle hops → single-leg hops → max-effort jumps. 5 minutes. Do this before every single session to prime your nervous system."}
+    ],
+    checklist:{daily:["Drink 100+ oz of water","Hit 155g protein goal","Take 5g creatine with water","Eat 3,100+ calories","Get 8+ hours of sleep","10 min defensive footwork work"],
+    weekly:["All 3 lift sessions completed","All 3 drill sessions completed","Gauntlet dribbling 3×","Extra pass drill 2×","Defensive footwork 4× sessions","Weigh in — goal: ½–1 lb gain per week"]}
+  }
+];
+
+// --- STATE ---
+let currentPlayer = null;
+let currentTab = "nutrition";
+
+// --- URL ROUTING (hash-based, works in all environments) ---
+function getPlayerFromURL() {
+  const hash = window.location.hash.replace("#", "");
+  if (hash.startsWith("player=")) return hash.replace("player=", "");
+  return null;
+}
+function setPlayerURL(id) {
+  window.location.hash = id ? `player=${id}` : "";
+}
+
+// --- WEEKLY CHECKLIST STORAGE ---
+function getWeekKey() {
+  const now = new Date();
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+  const week = Math.floor((now - startOfYear) / (7 * 24 * 60 * 60 * 1000));
+  return `week_${now.getFullYear()}_${week}`;
+}
+function getCheckKey(playerId) {
+  return `chk_${playerId}_${getWeekKey()}`;
+}
+function loadChecks(playerId) {
+  try {
+    const raw = localStorage.getItem(getCheckKey(playerId));
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function saveChecks(playerId, data) {
+  try { localStorage.setItem(getCheckKey(playerId), JSON.stringify(data)); } catch {}
+}
+function initChecks(player) {
+  const saved = loadChecks(player.id);
+  if (saved) return saved;
+  return { d: player.checklist.daily.map(() => false), w: player.checklist.weekly.map(() => false) };
+}
+
+// --- RENDER LANDING ---
+function renderLanding() {
+  const grid = document.getElementById("playerGrid");
+  grid.innerHTML = PLAYERS.map(p => `
+    <div class="player-tile" onclick="openPlayer('${p.id}')" style="border-top:3px solid ${p.col}">
+      <div class="num" style="color:${p.col}">#${p.n}</div>
+      <div class="pname">${p.name}</div>
+      <div class="pos-badge" style="background:${p.col}22;color:${p.col}">${p.yr} · ${p.pos}</div>
+      <div class="focus-chips">${p.focus.slice(0,2).map(f=>`<span class="focus-chip">${f}</span>`).join("")}</div>
+    </div>`).join("");
+}
+
+// --- OPEN PLAYER ---
+function openPlayer(id) {
+  const player = PLAYERS.find(p => p.id === id);
+  if (!player) return;
+  currentPlayer = player;
+  currentTab = "nutrition";
+  setPlayerURL(id);
+  document.getElementById("landing").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("hName").textContent = player.name;
+  document.getElementById("hSub").textContent = `${player.yr} · ${player.pos} · ${player.ht} · ${player.wt} lbs`;
+  document.getElementById("hNum").textContent = `#${player.n}`;
+  document.getElementById("app").style.setProperty("--player-col", player.col);
+  document.querySelectorAll(".tab").forEach(t => { t.classList.remove("active"); t.style.borderBottomColor = ""; t.style.color = ""; });
+  const firstTab = document.querySelector('.tab[data-tab="nutrition"]');
+  firstTab.classList.add("active");
+  firstTab.style.color = player.col;
+  firstTab.style.borderBottomColor = player.col;
+  renderPane();
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  currentPlayer = null;
+  window.location.hash = "";
+  document.getElementById("app").style.display = "none";
+  document.getElementById("landing").style.display = "flex";
+  window.scrollTo(0, 0);
+}
+
+function setTab(tabName, el) {
+  currentTab = tabName;
+  document.querySelectorAll(".tab").forEach(t => { t.classList.remove("active"); t.style.borderBottomColor = "transparent"; t.style.color = ""; });
+  el.classList.add("active");
+  el.style.color = currentPlayer.col;
+  el.style.borderBottomColor = currentPlayer.col;
+  renderPane();
+}
+
+function toggleCheck(type, idx) {
+  const checks = initChecks(currentPlayer);
+  checks[type][idx] = !checks[type][idx];
+  saveChecks(currentPlayer.id, checks);
+  renderPane();
+}
+
+function resetWeek() {
+  if (!confirm("Reset this week's checklist? This cannot be undone.")) return;
+  try { localStorage.removeItem(getCheckKey(currentPlayer.id)); } catch {}
+  renderPane();
+}
+
+// --- RENDER PANE ---
+function renderPane() {
+  const p = currentPlayer;
+  const el = document.getElementById("content");
+  if (currentTab === "nutrition") {
+    el.innerHTML = `
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num" style="color:${p.col}">${p.nut.prot}g</div><div class="stat-label">DAILY PROTEIN</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:${p.col}">${p.nut.cal.toLocaleString()}</div><div class="stat-label">CALORIES</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:${p.col}">${p.nut.creat}g</div><div class="stat-label">CREATINE</div></div>
+      </div>
+      <div class="coach-note" style="background:${p.col}15;border-left-color:${p.col}">
+        <div class="note-label" style="color:${p.col}">Coach's note</div>
+        <p>${p.nut.note}</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Daily meal plan</div>
+        ${p.nut.meals.map(m => `
+          <div class="meal-card">
+            <div class="meal-time">${m.t}</div>
+            ${m.f.map(f => `<div class="meal-item">${f}</div>`).join("")}
+          </div>`).join("")}
+      </div>`;
+  } else if (currentTab === "schedule") {
+    const typeCol = {Lift: p.col, Drills: "#22c55e", Rest: "#555"};
+    const typeBg = {Lift: p.col+"22", Drills: "#22c55e22", Rest: "#55555522"};
+    el.innerHTML = p.gym.map(d => `
+      <div class="day-card" style="border-left-color:${typeCol[d.type]}">
+        <div class="day-header">
+          <div class="day-name">${d.day}</div>
+          <span class="day-type" style="background:${typeBg[d.type]};color:${typeCol[d.type]}">${d.type}</span>
+        </div>
+        <div class="day-title">${d.title}</div>
+        ${d.ex.map(e => `<div class="ex-item">${e}</div>`).join("")}
+      </div>`).join("");
+  } else if (currentTab === "drills") {
+    el.innerHTML = p.drills.map(d => `
+      <div class="drill-card">
+        <div class="drill-header">
+          <div class="drill-name">${d.name}</div>
+          <span class="drill-sets" style="background:${p.col}22;color:${p.col}">${d.sets}</span>
+        </div>
+        <div class="drill-desc">${d.desc}</div>
+      </div>`).join("");
+  } else {
+    const checks = initChecks(p);
+    const dDone = checks.d.filter(Boolean).length;
+    const wDone = checks.w.filter(Boolean).length;
+    const dTotal = p.checklist.daily.length;
+    const wTotal = p.checklist.weekly.length;
+    el.innerHTML = `
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-num" style="color:${p.col}">${dDone}/${dTotal}</div>
+          <div class="stat-label">TODAY</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:${p.col}">${wDone}/${wTotal}</div>
+          <div class="stat-label">THIS WEEK</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${Math.round(((dDone+wDone)/(dTotal+wTotal))*100)}%;background:${p.col}"></div></div>
+      <div style="font-size:12px;color:var(--muted);text-align:right;margin-bottom:20px">${Math.round(((dDone+wDone)/(dTotal+wTotal))*100)}% complete this week</div>
+      <div class="section-header">Daily habits</div>
+      ${p.checklist.daily.map((item, i) => `
+        <div class="check-item ${checks.d[i]?"done":""}" onclick="toggleCheck('d',${i})">
+          <div class="checkbox ${checks.d[i]?"checked":""}" style="${checks.d[i]?`background:${p.col}`:""}">
+            <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><polyline points="1,5 4,8 10,1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="check-label">${item}</span>
+        </div>`).join("")}
+      <div class="section-header">Weekly goals</div>
+      ${p.checklist.weekly.map((item, i) => `
+        <div class="check-item ${checks.w[i]?"done":""}" onclick="toggleCheck('w',${i})">
+          <div class="checkbox ${checks.w[i]?"checked":""}" style="${checks.w[i]?`background:${p.col}`:""}">
+            <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><polyline points="1,5 4,8 10,1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="check-label">${item}</span>
+        </div>`).join("")}
+      <button class="reset-btn" onclick="resetWeek()">Reset this week's checklist</button>
+      <div class="week-info">Checklist saves automatically on your device · Resets each week</div>`;
+  }
+}
+
+// --- INIT ---
+window.addEventListener("hashchange", () => {
+  const id = getPlayerFromURL();
+  if (id) openPlayer(id);
+  else goBack();
+});
+
+renderLanding();
+const urlPlayer = getPlayerFromURL();
+if (urlPlayer) openPlayer(urlPlayer);
+</script>
+</body>
+</html>

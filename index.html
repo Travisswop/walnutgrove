@@ -526,9 +526,29 @@ function toggleCheck(type, idx) {
 }
 
 function resetWeek() {
-  if (!confirm("Reset this week's checklist? This cannot be undone.")) return;
-  try { localStorage.removeItem(getCheckKey(currentPlayer.id)); } catch {}
-  renderPane();
+  const btn = document.getElementById("resetBtn");
+  if (!btn) return;
+  if (btn.dataset.confirming === "true") {
+    try { localStorage.removeItem(getCheckKey(currentPlayer.id)); } catch {}
+    btn.dataset.confirming = "false";
+    btn.textContent = "Reset this week's checklist";
+    btn.style.color = "";
+    btn.style.borderColor = "";
+    renderPane();
+  } else {
+    btn.dataset.confirming = "true";
+    btn.textContent = "Tap again to confirm reset";
+    btn.style.color = "#e83030";
+    btn.style.borderColor = "#e83030";
+    setTimeout(() => {
+      if (btn && btn.dataset.confirming === "true") {
+        btn.dataset.confirming = "false";
+        btn.textContent = "Reset this week's checklist";
+        btn.style.color = "";
+        btn.style.borderColor = "";
+      }
+    }, 3000);
+  }
 }
 
 // --- RENDER PANE ---
@@ -610,7 +630,7 @@ function renderPane() {
           </div>
           <span class="check-label">${item}</span>
         </div>`).join("")}
-      <button class="reset-btn" onclick="resetWeek()">Reset this week's checklist</button>
+      <button id="resetBtn" class="reset-btn" onclick="resetWeek()">Reset this week's checklist</button>
       <div class="week-info">Checklist saves automatically on your device · Resets each week</div>`;
   }
 }
